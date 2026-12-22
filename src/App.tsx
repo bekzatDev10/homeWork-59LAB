@@ -1,8 +1,9 @@
 import './App.css'
-import { useEffect, useState } from "react";
+import {type FormEvent, useEffect, useState} from "react";
 import type { Chat } from "./interfaces.ts";
 
 const url = 'http://146.185.154.90:8000/messages'
+
 
 const  App = () => {
 
@@ -11,6 +12,10 @@ const  App = () => {
     const [message, setMessage] = useState("")
 
     useEffect(()=>{
+
+
+
+
         const getMessages =  async () => {
             const response = await fetch(url)
 
@@ -23,15 +28,39 @@ const  App = () => {
             void getMessages();
     },[])
 
+
+    const sendMessage = async (e:FormEvent) => {
+       e.preventDefault();
+
+        if (!author.trim() || !message.trim()) {
+            alert('Заполни имя и сообщение!!!!')
+            return;
+        }
+
+       const data =  new URLSearchParams();
+        data.set('author', author)
+        data.set('message', message)
+
+
+        await fetch(url, {
+            method: 'POST',
+            body: data,
+        })
+        setMessage("")
+
+    }
+
   return (
  <>
-     <form>
+     <form onSubmit={ sendMessage }>
          <input
+             required
              placeholder="Имя"
              value={author}
              onChange={(e) => setAuthor(e.target.value)}
          />
          <input
+             required
              placeholder="Сообщение"
              value={message}
              onChange={(e) => setMessage(e.target.value)}
