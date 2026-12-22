@@ -1,5 +1,6 @@
 import './App.css'
 import {type FormEvent, useEffect, useState} from "react";
+import {Button, Col, Container, Row} from "react-bootstrap";
 import type { Chat } from "./interfaces.ts";
 
 const url = 'http://146.185.154.90:8000/messages'
@@ -34,16 +35,18 @@ const  App = () => {
 
         const interval3Sec = setInterval( async () => {
             const response = await fetch(`${url}?datetime=${lastDate}`)
+
             if ( response.ok ) {
                 const data:Chat[] = await response.json();
 
-                if(data.length > 0){
+                if( data.length > 0){
                     setMessagesAPI((prev) => [...prev, ...data])
                 }
             }
         },3000)
 
-        return () => clearInterval(interval3Sec)
+        return () => clearInterval(interval3Sec);
+
     }, [messagesAPI]);
 
     const sendMessage = async (e:FormEvent) => {
@@ -64,36 +67,45 @@ const  App = () => {
             body: data,
         })
         setMessage("")
+        setAuthor("")
 
     }
 
   return (
  <>
-     <form onSubmit={ sendMessage }>
-         <input
-             required
-             placeholder="Имя"
-             value={author}
-             onChange={(e) => setAuthor(e.target.value)}
-         />
-         <input
-             required
-             placeholder="Сообщение"
-             value={message}
-             onChange={(e) => setMessage(e.target.value)}
-         />
-         <button type="submit">Отправить</button>
-     </form>
+     <Container>
+         <form onSubmit={sendMessage}>
+             <input
+                 className="form-control"
+                 placeholder="Имя"
+                 value={author}
+                 onChange={(e) => setAuthor(e.target.value)}
+             />
+             <input
+                 className="form-control"
+                 placeholder="Сообщение"
+                 value={message}
+                 onChange={(e) => setMessage(e.target.value)}
+             />
+             <Button type="submit">Отправить</Button>
+         </form>
 
-     { messagesAPI.map((m) => (
-         <div
-             key={m._id}>
-             <p>{m.author}</p>
-             <p>{m.message}</p>
-             <span>{m.datetime}
-             </span>
-         </div>
-     ))}
+         <Row>
+             {messagesAPI.map((m) => (
+                 <Col
+                     md={6}
+                      key={m._id}>
+
+                     <div
+                         className="border p-2 mb-2">
+                         <b>{m.author}</b>
+                         <p>{m.message}</p>
+                         <span>{new Date(m.datetime).toLocaleString()}</span>
+                     </div>
+                 </Col>
+             ))}
+         </Row>
+     </Container>
  </>
   )
 }
