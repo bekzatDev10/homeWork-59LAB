@@ -13,9 +13,6 @@ const  App = () => {
 
     useEffect(()=>{
 
-
-
-
         const getMessages =  async () => {
             const response = await fetch(url)
 
@@ -28,6 +25,26 @@ const  App = () => {
             void getMessages();
     },[])
 
+
+    useEffect(() => {
+
+        if (messagesAPI.length === 0) return;
+
+        const lastDate = messagesAPI[messagesAPI.length - 1].datetime
+
+        const interval3Sec = setInterval( async () => {
+            const response = await fetch(`${url}?datetime=${lastDate}`)
+            if ( response.ok ) {
+                const data:Chat[] = await response.json();
+
+                if(data.length > 0){
+                    setMessagesAPI((prev) => [...prev, ...data])
+                }
+            }
+        },3000)
+
+        return () => clearInterval(interval3Sec)
+    }, [messagesAPI]);
 
     const sendMessage = async (e:FormEvent) => {
        e.preventDefault();
